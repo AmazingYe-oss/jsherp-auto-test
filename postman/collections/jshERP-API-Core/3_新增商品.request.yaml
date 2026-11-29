@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/jshERP-boot/material/add"
+method: POST
+headers:
+  x-access-token: "{{token}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"name":"{{materialName}}","standard":"500ml","unit":"瓶","meList":[{"barCode":"{{materialBarCode}}","commodityUnit":"瓶","sku":""}],"stock":[],"sortList":[],"meDeleteIdList":[]}'
+scripts:
+  - type: beforeRequest
+    code: "const ts=Date.now();\r
+
+      pm.environment.set(\"materialName\", \"API测试商品_\"+ts);\r
+
+      pm.environment.set(\"materialBarCode\", \"690\"+String(ts).slice(-10));"
+    language: text/javascript
+  - type: afterResponse
+    code: "\r
+
+      pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"业务状态码为 200\", () => {\r
+
+      \    pm.expect(pm.response.json().code).to.eql(200);\r
+
+      });"
+    language: text/javascript
+order: 3000

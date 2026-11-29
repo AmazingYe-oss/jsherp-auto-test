@@ -1,0 +1,44 @@
+$kind: http-request
+url: "{{baseUrl}}/jshERP-boot/material/list?search=%7B%22materialParam%22%3A%22{{materialName}}%22%7D&currentPage=1&pageSize=10"
+method: GET
+headers:
+  x-access-token: "{{token}}"
+queryParams:
+  search: "%7B%22materialParam%22%3A%22{{materialName}}%22%7D"
+  currentPage: "1"
+  pageSize: "10"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"HTTP 状态码为 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const res = pm.response.json();\r
+
+      const targetName = pm.environment.get(\"materialName\");\r
+
+      const matched = (res.data.rows || []).find(item => item.name === targetName);\r
+
+      \r
+
+      pm.test(\"精确匹配到新建商品\", () => {\r
+
+      \    pm.expect(res.code).to.eql(200);\r
+
+      \    pm.expect(matched).to.be.an(\"object\");\r
+
+      });\r
+
+      \r
+
+      if (matched) {\r
+
+      \    pm.environment.set(\"materialId\", matched.id);\r
+
+      }"
+    language: text/javascript
+order: 4000

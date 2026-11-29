@@ -1,0 +1,16 @@
+name: jshERP-local
+values:
+  - key: baseUrl
+    value: ''
+  - key: loginName
+    value: ''
+  - key: password
+    value: ''
+  - key: token
+    value: ''
+  - key: materialName
+    value: ''
+  - key: materialId
+    value: ''
+  - key: materialBarCode
+    value: ''

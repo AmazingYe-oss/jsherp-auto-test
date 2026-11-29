@@ -1,0 +1,43 @@
+$kind: http-request
+url: "{{baseUrl}}/jshERP-boot/material/list?search=%7B%7D&currentPage=1&pageSize=10"
+method: GET
+headers:
+  x-access-token: "{{token}}"
+queryParams:
+  search: "%7B%7D"
+  currentPage: "1"
+  pageSize: "10"
+body:
+  type: json
+  content: ""
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const res = pm.response.json();\r
+
+      \r
+
+      pm.test(\"业务状态码 res.code 为 200\", () => {\r
+
+      \    pm.expect(res.code).to.eql(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"res.data.rows 为数组\", () => {\r
+
+      \    pm.expect(res.data).to.be.an(\"object\");\r
+
+      \    pm.expect(res.data.rows).to.be.an(\"array\");\r
+
+      });"
+    language: text/javascript
+order: 2000

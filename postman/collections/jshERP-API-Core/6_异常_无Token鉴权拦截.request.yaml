@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/jshERP-boot/material/list?search=%7B%7D&currentPage=1&pageSize=10"
+method: GET
+queryParams:
+  search: "%7B%7D"
+  currentPage: "1"
+  pageSize: "10"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"未带 Token 返回 HTTP 500\", () => {\r
+
+      \    pm.response.to.have.status(500);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"响应文本包含 loginOut\", () => {\r
+
+      \    pm.expect(pm.response.text()).to.include(\"loginOut\");\r
+
+      });"
+    language: text/javascript
+order: 6000

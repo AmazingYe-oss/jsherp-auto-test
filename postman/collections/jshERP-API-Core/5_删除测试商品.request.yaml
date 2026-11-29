@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/jshERP-boot/material/deleteBatch?ids={{materialId}}"
+method: DELETE
+headers:
+  x-access-token: "{{token}}"
+queryParams:
+  ids: "{{materialId}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"HTTP 状态码为 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const res = pm.response.json();\r
+
+      \r
+
+      pm.test(\"删除成功 res.code 为 200\", () => {\r
+
+      \    pm.expect(res.code).to.eql(200);\r
+
+      });"
+    language: text/javascript
+order: 5000

@@ -1,0 +1,50 @@
+$kind: http-request
+url: "{{baseUrl}}/jshERP-boot/user/login"
+method: POST
+body:
+  type: json
+  content: '{"loginName":"{{loginName}}","password":"{{passwordMd5}}","uuid":"{{$guid}}"}'
+scripts:
+  - type: beforeRequest
+    code: "const pwd = pm.environment.get(\"password\");\r
+
+      pm.variables.set(\"passwordMd5\", CryptoJS.MD5(pwd).toString());"
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test(\"HTTP 状态码为 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const res = pm.response.json();\r
+
+      \r
+
+      pm.test(\"业务状态码 res.code 为 200\", () => {\r
+
+      \    pm.expect(res.code).to.eql(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"返回 token 非空\", () => {\r
+
+      \    pm.expect(res.data).to.be.an(\"object\");\r
+
+      \    pm.expect(res.data.token).to.be.a(\"string\").and.not.empty;\r
+
+      });\r
+
+      \r
+
+      if (res.data && res.data.token) {\r
+
+      \    pm.environment.set(\"token\", res.data.token);\r
+
+      }"
+    language: text/javascript
+order: 1000

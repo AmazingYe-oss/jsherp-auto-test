@@ -1,0 +1,370 @@
+{
+  "info": {
+    "name": "jshERP-API-Core",
+    "description": "jshERP 核心接口自动化集合（登录取 token、商品查询/新增/精确提取 ID/删除清理、无 Token 鉴权异常）",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1_登录",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const pwd = pm.environment.get(\"password\");",
+              "pm.variables.set(\"passwordMd5\", CryptoJS.MD5(pwd).toString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 状态码为 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const res = pm.response.json();",
+              "",
+              "pm.test(\"业务状态码 res.code 为 200\", () => {",
+              "    pm.expect(res.code).to.eql(200);",
+              "});",
+              "",
+              "pm.test(\"返回 token 非空\", () => {",
+              "    pm.expect(res.data).to.be.an(\"object\");",
+              "    pm.expect(res.data.token).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "if (res.data && res.data.token) {",
+              "    pm.environment.set(\"token\", res.data.token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loginName\":\"{{loginName}}\",\"password\":\"{{passwordMd5}}\",\"uuid\":\"{{$guid}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/jshERP-boot/user/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jshERP-boot",
+            "user",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2_查询商品列表",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const res = pm.response.json();",
+              "",
+              "pm.test(\"业务状态码 res.code 为 200\", () => {",
+              "    pm.expect(res.code).to.eql(200);",
+              "});",
+              "",
+              "pm.test(\"res.data.rows 为数组\", () => {",
+              "    pm.expect(res.data).to.be.an(\"object\");",
+              "    pm.expect(res.data.rows).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-access-token",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/jshERP-boot/material/list?search=%7B%7D&currentPage=1&pageSize=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jshERP-boot",
+            "material",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "%7B%7D"
+            },
+            {
+              "key": "currentPage",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3_新增商品",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ts=Date.now();",
+              "pm.environment.set(\"materialName\", \"API测试商品_\"+ts);",
+              "pm.environment.set(\"materialBarCode\", \"690\"+String(ts).slice(-10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"业务状态码为 200\", () => {",
+              "    pm.expect(pm.response.json().code).to.eql(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-access-token",
+            "value": "{{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"{{materialName}}\",\"standard\":\"500ml\",\"unit\":\"瓶\",\"meList\":[{\"barCode\":\"{{materialBarCode}}\",\"commodityUnit\":\"瓶\",\"sku\":\"\"}],\"stock\":[],\"sortList\":[],\"meDeleteIdList\":[]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/jshERP-boot/material/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jshERP-boot",
+            "material",
+            "add"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4_查询新建商品",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 状态码为 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const res = pm.response.json();",
+              "const targetName = pm.environment.get(\"materialName\");",
+              "const matched = (res.data.rows || []).find(item => item.name === targetName);",
+              "",
+              "pm.test(\"精确匹配到新建商品\", () => {",
+              "    pm.expect(res.code).to.eql(200);",
+              "    pm.expect(matched).to.be.an(\"object\");",
+              "});",
+              "",
+              "if (matched) {",
+              "    pm.environment.set(\"materialId\", matched.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-access-token",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/jshERP-boot/material/list?search=%7B%22materialParam%22%3A%22{{materialName}}%22%7D&currentPage=1&pageSize=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jshERP-boot",
+            "material",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "%7B%22materialParam%22%3A%22{{materialName}}%22%7D"
+            },
+            {
+              "key": "currentPage",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5_删除测试商品",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 状态码为 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const res = pm.response.json();",
+              "",
+              "pm.test(\"删除成功 res.code 为 200\", () => {",
+              "    pm.expect(res.code).to.eql(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "x-access-token",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/jshERP-boot/material/deleteBatch?ids={{materialId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jshERP-boot",
+            "material",
+            "deleteBatch"
+          ],
+          "query": [
+            {
+              "key": "ids",
+              "value": "{{materialId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6_异常_无Token鉴权拦截",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"未带 Token 返回 HTTP 500\", () => {",
+              "    pm.response.to.have.status(500);",
+              "});",
+              "",
+              "pm.test(\"响应文本包含 loginOut\", () => {",
+              "    pm.expect(pm.response.text()).to.include(\"loginOut\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/jshERP-boot/material/list?search=%7B%7D&currentPage=1&pageSize=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "jshERP-boot",
+            "material",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "%7B%7D"
+            },
+            {
+              "key": "currentPage",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
